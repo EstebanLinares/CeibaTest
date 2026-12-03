@@ -33,6 +33,17 @@ public sealed class CheckoutInformationPage : BasePage
         return new CheckoutOverviewPage(Driver);
     }
 
+    /// <summary>
+    /// Clicks Continue without assuming where the application goes next, and waits until
+    /// there is an outcome (navigation to the overview or a validation error). Checking the
+    /// URL right after the click would race with the navigation.
+    /// </summary>
+    public void Submit()
+    {
+        Click(ContinueButton);
+        Wait.Until(d => IsOnOverviewStep || d.FindElements(Error).Any(e => e.Displayed));
+    }
+
     /// <summary>Clicks Continue expecting the form to be rejected; stays on the same page.</summary>
     public CheckoutInformationPage ContinueExpectingError()
     {
@@ -42,6 +53,8 @@ public sealed class CheckoutInformationPage : BasePage
     }
 
     public string ErrorMessage => WaitVisible(Error).Text;
+
+    public bool IsOnOverviewStep => Driver.Url.Contains("checkout-step-two.html", StringComparison.OrdinalIgnoreCase);
 
     public bool IsStillOnInformationStep => Driver.Url.Contains("checkout-step-one.html", StringComparison.OrdinalIgnoreCase);
 }

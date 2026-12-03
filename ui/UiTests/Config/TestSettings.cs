@@ -10,9 +10,11 @@ public static class TestSettings
 
     public static string StandardUser => Get("SAUCE_USERNAME", "standard_user");
 
+    public static string LockedOutUser => Get("SAUCE_LOCKED_USERNAME", "locked_out_user");
+
     public static string Password => Get("SAUCE_PASSWORD", "secret_sauce");
 
-    public static bool Headless => bool.TryParse(Get("HEADLESS", "true"), out var value) ? value : true;
+    public static bool Headless => bool.TryParse(Get("HEADLESS", "false"), out var value) ? value : false;
 
     public static TimeSpan ExplicitWait =>
         TimeSpan.FromSeconds(int.TryParse(Get("EXPLICIT_WAIT_SECONDS", "10"), out var seconds) ? seconds : 10);

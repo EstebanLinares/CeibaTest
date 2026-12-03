@@ -12,3 +12,6 @@ allure-report/
 
 # Local tooling
 .atl/
+
+# Reqnroll generated code (regenerated on build)
+*.feature.cs

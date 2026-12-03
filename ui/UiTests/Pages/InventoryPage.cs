@@ -7,8 +7,6 @@ namespace UiTests.Pages;
 
 public sealed class InventoryPage : BasePage
 {
-    public const string SortPriceLowToHigh = "lohi";
-
     private static readonly By Container = By.Id("inventory_container");
     private static readonly By Item = By.CssSelector(".inventory_item");
     private static readonly By ItemName = By.CssSelector(".inventory_item_name");
@@ -35,10 +33,11 @@ public sealed class InventoryPage : BasePage
                 PriceParser.Parse(item.FindElement(ItemPrice).Text)))
             .ToList();
 
-    public InventoryPage SortBy(string optionValue)
+    /// <summary>Sorts by the option text shown to the user, e.g. "Price (low to high)".</summary>
+    public InventoryPage SortBy(string visibleText)
     {
-        new SelectElement(WaitVisible(SortSelect)).SelectByValue(optionValue);
-        Wait.Until(d => new SelectElement(d.FindElement(SortSelect)).SelectedOption.GetAttribute("value") == optionValue);
+        new SelectElement(WaitVisible(SortSelect)).SelectByText(visibleText);
+        Wait.Until(d => new SelectElement(d.FindElement(SortSelect)).SelectedOption.Text == visibleText);
         return this;
     }
 
