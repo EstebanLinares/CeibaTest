@@ -1,0 +1,14 @@
+# Build output
+bin/
+obj/
+*.user
+.vs/
+.idea/
+
+# Test output (published as pipeline artifacts instead)
+TestResults/
+allure-results/
+allure-report/
+
+# Local tooling
+.atl/
