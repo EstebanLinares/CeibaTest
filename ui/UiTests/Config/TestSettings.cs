@@ -19,6 +19,13 @@ public static class TestSettings
     public static TimeSpan ExplicitWait =>
         TimeSpan.FromSeconds(int.TryParse(Get("EXPLICIT_WAIT_SECONDS", "10"), out var seconds) ? seconds : 10);
 
+    /// <summary>
+    /// Demo mode only: pause after each Gherkin step so a person can follow the browser.
+    /// It is not a synchronization mechanism (explicit waits do that) and defaults to 0.
+    /// </summary>
+    public static TimeSpan StepDelay =>
+        TimeSpan.FromMilliseconds(int.TryParse(Get("STEP_DELAY_MS", "0"), out var ms) && ms > 0 ? ms : 0);
+
     private static string Get(string key, string fallback) =>
         Environment.GetEnvironmentVariable(key) is { Length: > 0 } value ? value : fallback;
 }

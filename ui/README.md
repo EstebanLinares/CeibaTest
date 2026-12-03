@@ -24,6 +24,8 @@ Gherkin tags become NUnit categories, so `@Smoke` or `@KnownDefect` can be used 
 
 Run without a visible browser (PowerShell): `$env:HEADLESS="true"; dotnet test ui/UiTests`
 
+Slow motion for demos (PowerShell): `$env:STEP_DELAY_MS="1500"; dotnet test ui/UiTests --filter "TestCategory=Smoke"`
+
 ## Configuration
 
 | Variable | Default |
@@ -34,6 +36,7 @@ Run without a visible browser (PowerShell): `$env:HEADLESS="true"; dotnet test u
 | `SAUCE_PASSWORD` | `secret_sauce` |
 | `HEADLESS` | `false` (the pipeline sets `true`) |
 | `EXPLICIT_WAIT_SECONDS` | `10` |
+| `STEP_DELAY_MS` | `0` (demo mode: pause after each Gherkin step; not used for synchronization) |
 
 Feature files never contain credentials: they use business aliases (`"locked out user"`) that
 `Support/TestUsers.cs` resolves from configuration.
