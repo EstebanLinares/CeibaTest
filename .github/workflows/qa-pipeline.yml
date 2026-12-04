@@ -1,0 +1,221 @@
+name: QA pipeline
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      include_known_defects:
+        description: Also run the KnownDefect tests (they fail on purpose while the bugs exist)
+        type: boolean
+        default: false
+
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  checks: write # test-reporter publishes the test results as a check run
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  # Default run excludes the documented defects; the manual run can include them.
+  TEST_FILTER_ARG: ${{ inputs.include_known_defects && ' ' || '--filter TestCategory!=KnownDefect' }}
+
+jobs:
+  ui-tests:
+    name: UI tests (Selenium + Reqnroll)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HEADLESS: 'true'
+      STEP_DELAY_MS: '0'
+    steps:
+      - name: Get code
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Install dependencies
+        run: dotnet restore ui/UiTests
+
+      - name: Build
+        run: dotnet build ui/UiTests --configuration Release --no-restore
+
+      - name: Run UI tests
+        run: >
+          dotnet test ui/UiTests --configuration Release --no-build
+          ${{ env.TEST_FILTER_ARG }}
+          --results-directory TestResults/ui
+          --logger "trx;LogFileName=ui-tests.trx"
+          --logger "junit;LogFilePath=junit/ui-tests.xml"
+
+      - name: Publish test results
+        if: ${{ !cancelled() }}
+        uses: dorny/test-reporter@v1
+        with:
+          name: UI test results
+          path: ui/UiTests/junit/ui-tests.xml
+          reporter: java-junit
+
+      - name: Upload UI reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-test-reports
+          path: |
+            TestResults/ui
+            ui/UiTests/junit
+            ui/UiTests/bin/Release/net8.0/screenshots
+          if-no-files-found: warn
+
+      - name: Upload UI Allure results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-ui
+          path: ui/UiTests/bin/Release/net8.0/allure-results
+          if-no-files-found: warn
+
+  api-tests:
+    name: API tests (RestSharp)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Get code
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Install dependencies
+        run: dotnet restore api/ApiTests
+
+      - name: Build
+        run: dotnet build api/ApiTests --configuration Release --no-restore
+
+      - name: Run API tests
+        run: >
+          dotnet test api/ApiTests --configuration Release --no-build
+          ${{ env.TEST_FILTER_ARG }}
+          --results-directory TestResults/api
+          --logger "trx;LogFileName=api-tests.trx"
+          --logger "junit;LogFilePath=junit/api-tests.xml"
+
+      - name: Publish test results
+        if: ${{ !cancelled() }}
+        uses: dorny/test-reporter@v1
+        with:
+          name: API test results
+          path: api/ApiTests/junit/api-tests.xml
+          reporter: java-junit
+
+      - name: Upload API reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-test-reports
+          path: |
+            TestResults/api
+            api/ApiTests/junit
+          if-no-files-found: warn
+
+      - name: Upload API Allure results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-api
+          path: api/ApiTests/bin/Release/net8.0/allure-results
+          if-no-files-found: warn
+
+  performance-tests:
+    name: Performance test (k6)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Get code
+        uses: actions/checkout@v4
+
+      - name: Install k6
+        uses: grafana/setup-k6-action@v1
+
+      - name: Run load test
+        run: k6 run --no-color performance/booking-load-test.js
+
+      - name: Add results to the job summary
+        if: ${{ !cancelled() }}
+        run: cat performance/results/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload k6 reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: k6-reports
+          path: |
+            performance/results/summary.md
+            performance/results/summary.json
+          if-no-files-found: warn
+
+  allure-report:
+    name: Allure report
+    needs: [ui-tests, api-tests]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download Allure results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: allure-results-*
+          path: allure-results
+          merge-multiple: true
+
+      - name: Set up Java (Allure CLI)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Generate Allure report
+        run: npx --yes allure-commandline@2.29.0 generate allure-results --clean -o allure-report
+
+      - name: Upload Allure report
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: allure-report
+
+  result:
+    name: Pipeline result
+    needs: [ui-tests, api-tests, performance-tests, allure-report]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report status
+        run: |
+          {
+            echo "## Pipeline result"
+            echo ""
+            echo "| Job | Result |"
+            echo "|---|---|"
+            echo "| UI tests | ${{ needs.ui-tests.result }} |"
+            echo "| API tests | ${{ needs.api-tests.result }} |"
+            echo "| Performance test | ${{ needs.performance-tests.result }} |"
+            echo "| Allure report | ${{ needs.allure-report.result }} |"
+            echo ""
+            echo "Known defects included: ${{ inputs.include_known_defects || false }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fail if any job failed
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          echo "::error::At least one test job failed. See the job summaries and the test-report artifacts."
+          exit 1
