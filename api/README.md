@@ -57,6 +57,9 @@ dotnet test api/ApiTests --filter "TestCategory=TC-API-03"
 | TC-API-08 | A booking without required fields is rejected with 400 (BUG-API-01) | `KnownDefect` |
 | TC-API-09 | A booking whose checkout is before its checkin is rejected (BUG-API-02) | `KnownDefect` |
 
+Steps, expected and actual results for every defect are in
+[documentation/defects-report.md](../documentation/defects-report.md).
+
 ## Key decisions
 
 - The `bookingid` is never hardcoded: it is read from the create response.

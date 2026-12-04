@@ -76,7 +76,7 @@ public class BookingLifecycleTests : ApiTestBase
             Assert.That(reread.As<Booking>(), Is.EqualTo(updated), "Update must be persisted.");
         });
 
-        // 6. Delete. The API documents 201 Created for DELETE (see BUG-API-04 in the findings report).
+        // 6. Delete. The API documents 201 Created for DELETE (see BUG-API-04 in documentation/defects-report.md).
         var delete = await AllureApi.Step($"DELETE /booking/{bookingId}", () => Client.DeleteBookingAsync(bookingId, Token));
         Assert.Multiple(() =>
         {
