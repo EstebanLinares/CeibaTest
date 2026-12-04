@@ -21,10 +21,12 @@ dotnet test ui/UiTests --filter "TestCategory=KnownDefect"
 ```
 
 Gherkin tags become NUnit categories, so `@Smoke` or `@KnownDefect` can be used in `--filter`.
+Every scenario (and every `Examples` block of an outline) carries the ID of its test case, so a single
+case runs with `--filter "TestCategory=TC-UI-06"`.
 
 Run without a visible browser (PowerShell): `$env:HEADLESS="true"; dotnet test ui/UiTests`
 
-Slow motion for demos (PowerShell): `$env:STEP_DELAY_MS="1500"; dotnet test ui/UiTests --filter "TestCategory=Smoke"`
+Step delay (PowerShell): slower `$env:STEP_DELAY_MS="1500"`, disabled `$env:STEP_DELAY_MS="0"`.
 
 ## Configuration
 
@@ -36,7 +38,7 @@ Slow motion for demos (PowerShell): `$env:STEP_DELAY_MS="1500"; dotnet test ui/U
 | `SAUCE_PASSWORD` | `secret_sauce` |
 | `HEADLESS` | `false` (the pipeline sets `true`) |
 | `EXPLICIT_WAIT_SECONDS` | `10` |
-| `STEP_DELAY_MS` | `0` (demo mode: pause after each Gherkin step; not used for synchronization) |
+| `STEP_DELAY_MS` | `500` (demo mode: pause after each Gherkin step; not used for synchronization. `0` disables it; the pipeline sets `0`) |
 
 Feature files never contain credentials: they use business aliases (`"locked out user"`) that
 `Support/TestUsers.cs` resolves from configuration.
@@ -55,14 +57,16 @@ Feature files never contain credentials: they use business aliases (`"locked out
 
 ## Scenarios
 
-| Feature | Scenario | Tags |
-|---|---|---|
-| Purchase | Buy the cheapest and the most expensive product (`Item total + Tax = Total`) | `@Smoke @blocker` |
-| Cart | Remove the most expensive product and try to check out without data | `@Smoke @critical` |
-| Cart | Every required checkout field is validated (outline, 3 examples) | `@normal` |
-| Cart | Checkout is blocked when the cart is empty (BUG-UI-01) | `@KnownDefect` |
-| Login | Valid credentials open the product catalog | `@blocker` |
-| Login | Invalid credentials are rejected (outline, 3 examples) | `@normal` |
+| Test case | Feature | Scenario | Tags |
+|---|---|---|---|
+| TC-UI-01 | Login | Valid credentials open the product catalog | `@blocker` |
+| TC-UI-02 to 04 | Login | Invalid credentials are rejected (outline, one `Examples` block per case) | `@normal` |
+| TC-UI-05, TC-UI-06 | Purchase | Buy the cheapest and the most expensive product (`Item total + Tax = Total`) | `@Smoke @blocker` |
+| TC-UI-07 | Cart | Remove the most expensive product and try to check out without data | `@Smoke @critical` |
+| TC-UI-08 to 10 | Cart | Every required checkout field is validated (outline, one `Examples` block per case) | `@normal` |
+| TC-UI-11 | Cart | Checkout is blocked when the cart is empty (BUG-UI-01) | `@KnownDefect` |
+
+TC-UI-12 and TC-UI-13 are not automated (low risk; TC-UI-13 needs the postal code format defined first).
 
 ## Key decisions
 

@@ -21,10 +21,11 @@ public static class TestSettings
 
     /// <summary>
     /// Demo mode only: pause after each Gherkin step so a person can follow the browser.
-    /// It is not a synchronization mechanism (explicit waits do that) and defaults to 0.
+    /// It is not a synchronization mechanism (explicit waits do that). Defaults to 500 ms for
+    /// local runs; set STEP_DELAY_MS=0 to disable it (the pipeline does).
     /// </summary>
     public static TimeSpan StepDelay =>
-        TimeSpan.FromMilliseconds(int.TryParse(Get("STEP_DELAY_MS", "0"), out var ms) && ms > 0 ? ms : 0);
+        TimeSpan.FromMilliseconds(int.TryParse(Get("STEP_DELAY_MS", "500"), out var ms) && ms >= 0 ? ms : 500);
 
     private static string Get(string key, string fallback) =>
         Environment.GetEnvironmentVariable(key) is { Length: > 0 } value ? value : fallback;
