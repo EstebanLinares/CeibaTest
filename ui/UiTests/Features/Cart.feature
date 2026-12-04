@@ -7,7 +7,7 @@ Feature: Cart and checkout validations
   Background:
     Given I am logged in as the standard user
 
-  @Smoke @critical
+  @TC-UI-07 @Smoke @critical
   Scenario: Remove the most expensive product and try to check out without data
     When I add 3 different random products to the cart
     Then the cart counter shows 3
@@ -28,13 +28,22 @@ Feature: Cart and checkout validations
     Then I see the checkout error "<error>"
     And I stay on the customer information step
 
-    Examples:
-      | case                | first name | last name | postal code | error                          |
-      | missing first name  |            | Buyer     | 050001      | Error: First Name is required  |
-      | missing last name   | Test       |           | 050001      | Error: Last Name is required   |
-      | missing postal code | Test       | Buyer     |             | Error: Postal Code is required |
+    @TC-UI-08
+    Examples: Missing first name
+      | first name | last name | postal code | error                         |
+      |            | Buyer     | 050001      | Error: First Name is required |
 
-  @KnownDefect @critical @allure.issue:BUG-UI-01
+    @TC-UI-09
+    Examples: Missing last name
+      | first name | last name | postal code | error                        |
+      | Test       |           | 050001      | Error: Last Name is required |
+
+    @TC-UI-10
+    Examples: Missing postal code
+      | first name | last name | postal code | error                          |
+      | Test       | Buyer     |             | Error: Postal Code is required |
+
+  @TC-UI-11 @KnownDefect @critical @allure.issue:BUG-UI-01
   Scenario: Checkout is blocked when the cart is empty
     When I open the cart
     Then the cart has no products

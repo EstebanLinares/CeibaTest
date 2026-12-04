@@ -6,7 +6,7 @@ Feature: Authentication
 
   Users are referred to by business alias; their credentials come from configuration.
 
-  @blocker
+  @TC-UI-01 @blocker
   Scenario: Valid credentials open the product catalog
     Given I am logged in as the standard user
     Then I see the product catalog
@@ -18,8 +18,17 @@ Feature: Authentication
     Then I see the login error "<error>"
     And I stay on the login page
 
-    Examples:
+    @TC-UI-02
+    Examples: Locked out user
+      | user            | error                                               |
+      | locked out user | Epic sadface: Sorry, this user has been locked out. |
+
+    @TC-UI-03
+    Examples: Wrong password
       | user                                | error                                                                     |
-      | locked out user                     | Epic sadface: Sorry, this user has been locked out.                       |
       | standard user with a wrong password | Epic sadface: Username and password do not match any user in this service |
-      | user without username               | Epic sadface: Username is required                                        |
+
+    @TC-UI-04
+    Examples: Empty username
+      | user                  | error                              |
+      | user without username | Epic sadface: Username is required |

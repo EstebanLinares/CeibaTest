@@ -7,7 +7,7 @@ Feature: Dynamic product selection and purchase
   Background:
     Given I am logged in as the standard user
 
-  @Smoke @blocker
+  @TC-UI-05 @TC-UI-06 @Smoke @blocker
   Scenario: Buy the cheapest and the most expensive product
     When I sort the catalog by "Price (low to high)"
     Then the catalog is sorted by price in ascending order
