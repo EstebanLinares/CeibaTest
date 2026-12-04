@@ -237,6 +237,30 @@ El detalle de cada defecto (pasos, resultado esperado y obtenido, impacto) está
 **Conclusión:** el endpoint soporta adecuadamente la carga definida. El análisis completo está en el
 [reporte de rendimiento](documentation/performance-report.md).
 
+### Evidencias y documentación
+
+| Documento | Contenido |
+|---|---|
+| [Documentación de errores encontrados](<documentation/Documentación de errores encontrados.pdf>) | Defectos encontrados en UI y API |
+| [Respuestas a preguntas específicas](<documentation/Respuestas a preguntas específicas del documento de la prueba técnica.pdf>) | Riesgo principal, regresión, pruebas adicionales y oportunidades de mejora |
+| [Documento de la prueba técnica](documentation/DocumentoPruebaTecnicaCeiba.pdf) | Documento completo de la prueba |
+| [Reporte de defectos](documentation/defects-report.md) | Pasos, resultado esperado y obtenido, e impacto de cada defecto |
+| [Reporte de rendimiento](documentation/performance-report.md) | Diseño, métricas y conclusión de la prueba de carga |
+
+**Ejecuciones del pipeline** ([carpeta](<documentation/EvidenciasEjecuciónPipelines>)):
+
+| Evidencia | Descripción |
+|---|---|
+| [Ejecución exitosa](<documentation/EvidenciasEjecuciónPipelines/RunPipelineExitoso.jpeg>) | Ejecución por push a la rama del pipeline |
+| [Ejecución exitosa después del pull request](<documentation/EvidenciasEjecuciónPipelines/RnPipelineExitoso_despuesPullrequest.jpeg>) | Ejecución en `main` después del merge |
+| [Ejecución fallida](<documentation/EvidenciasEjecuciónPipelines/PipelineFallido_defectosconocidos.jpeg>) | Ejecución manual con `include_known_defects` |
+| [Resumen de ejecuciones](<documentation/EvidenciasEjecuciónPipelines/ResumenEjecuciones.png>) | Historial de ejecuciones del pipeline |
+
+**Reportes generados** ([carpeta](documentation/ReportesGeneradosAllureyK6)): reporte de Allure de la
+ejecución exitosa (`allure-report_todoexitoso.zip`), reporte de Allure de la ejecución fallida
+(`allure-reportConErrores.zip`) y resultados de k6 (`k6-reports.zip`). Los reportes de Allure se abren
+con `allure open` después de descomprimirlos (ver [Generación de reportes](#generación-de-reportes)).
+
 ## Decisiones técnicas relevantes
 
 **Generales**
